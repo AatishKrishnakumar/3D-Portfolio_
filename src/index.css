@@ -1,0 +1,238 @@
+@import "tailwindcss";
+
+/*
+  Tailwind CSS v4 Theme Tokens
+  Defined with @theme (v4 replaces tailwind.config.js theme.extend).
+*/
+@theme {
+  /* Core Surfaces */
+  --color-bg-primary: #050814;
+  --color-bg-secondary: #080d1f;
+  --color-bg-surface: #0d152e;
+  --color-glass: rgba(13, 21, 46, 0.58);
+  --color-glass-strong: rgba(10, 17, 38, 0.78);
+
+  /* Borders */
+  --color-border-subtle: rgba(148, 163, 184, 0.16);
+  --color-border-glow: rgba(56, 189, 248, 0.38);
+
+  /* Accents (Blue / Cyan / Purple) */
+  --color-accent-blue: #3b82f6;
+  --color-accent-cyan: #22d3ee;
+  --color-accent-purple: #a855f7;
+  --color-accent-indigo: #6366f1;
+
+  /* Text Hierarchy (AA+ contrast on #050814) */
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  /* Typography */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Shadows & Glows */
+  --shadow-glass: 0 12px 40px -12px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-glow-cyan: 0 0 28px -6px rgba(34, 211, 238, 0.4);
+  --shadow-glow-purple: 0 0 32px -8px rgba(168, 85, 247, 0.38);
+
+  /* Keyframes */
+  --animate-float-slow: float-slow 8s ease-in-out infinite;
+  --animate-float-reverse: float-reverse 10s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 3.5s ease-in-out infinite;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(14px, -18px, 0) scale(1.04); }
+}
+
+@keyframes float-reverse {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-16px, 16px, 0) scale(0.96); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes gradient-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Base Layer */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-bg-primary);
+    background-image:
+      radial-gradient(ellipse 80% 55% at 15% 0%, rgba(59, 130, 246, 0.16), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 15%, rgba(168, 85, 247, 0.14), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 50% 100%, rgba(34, 211, 238, 0.08), transparent 65%);
+    background-attachment: fixed;
+    color: var(--color-text-primary);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Offset anchor scrolling for the sticky navbar */
+  section[id],
+  main[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  /* Consistent, high-contrast keyboard focus ring */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-cyan);
+    outline-offset: 3px;
+    border-radius: 0.375rem;
+  }
+
+  ::selection {
+    background-color: rgba(34, 211, 238, 0.28);
+    color: #ffffff;
+  }
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reusable Glassmorphism & Visual Utilities */
+@layer components {
+  .glass-card {
+    background: var(--color-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--color-border-subtle);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .glass-card-strong {
+    background: var(--color-glass-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-border-subtle);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .glass-nav {
+    background: rgba(5, 8, 20, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  .text-gradient {
+    background-image: linear-gradient(120deg, var(--color-accent-cyan), var(--color-accent-blue), var(--color-accent-purple));
+    background-size: 200% 200%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: gradient-drift 9s ease infinite;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: #050814;
+    background-image: linear-gradient(120deg, var(--color-accent-cyan), var(--color-accent-blue));
+    box-shadow: var(--shadow-glow-cyan);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 0 34px -4px rgba(34, 211, 238, 0.55);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-text-primary);
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-accent-cyan);
+    background: rgba(34, 211, 238, 0.1);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0);
+  }
+
+  /* Subtle futuristic blueprint grid overlay */
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .section-container {
+    width: 100%;
+    max-width: 72rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-container {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+}
