@@ -42,9 +42,13 @@ function validateForm(values) {
   return errors
 }
 
+const DEFAULT_FORMSUBMIT_EMAIL = 'aatishkrishna28@gmail.com'
+const DEFAULT_FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${DEFAULT_FORMSUBMIT_EMAIL}`
+
 /**
  * Contact section featuring social links, resume download, and a validated
- * contact form with honeypot spam protection and Formspree env integration.
+ * contact form with honeypot spam protection and automated email delivery
+ * (uses VITE_FORMSPREE_ENDPOINT if configured, otherwise FormSubmit.co).
  */
 export function Contact() {
   const [formValues, setFormValues] = useState(INITIAL_FORM)
@@ -52,7 +56,10 @@ export function Contact() {
   const [status, setStatus] = useState('idle') // 'idle' | 'loading' | 'success' | 'error'
   const [feedback, setFeedback] = useState('')
 
-  const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT
+  const configuredFormspree = import.meta.env.VITE_FORMSPREE_ENDPOINT
+  const useFormspree =
+    Boolean(configuredFormspree) && !configuredFormspree.includes('your-form-id')
+  const endpoint = useFormspree ? configuredFormspree : DEFAULT_FORMSUBMIT_ENDPOINT
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -80,16 +87,24 @@ export function Contact() {
       return
     }
 
-    if (!endpoint || endpoint.includes('your-form-id')) {
-      setStatus('error')
-      setFeedback(
-        'Form endpoint is not configured yet. Add your Formspree endpoint to VITE_FORMSPREE_ENDPOINT in .env (see .env.example).'
-      )
-      return
-    }
-
     setStatus('loading')
     setFeedback('')
+
+    const payload = useFormspree
+      ? {
+          name: formValues.name.trim(),
+          email: formValues.email.trim(),
+          message: formValues.message.trim(),
+        }
+      : {
+          name: formValues.name.trim(),
+          email: formValues.email.trim(),
+          message: formValues.message.trim(),
+          _subject: `Portfolio Message from ${formValues.name.trim()}`,
+          _template: 'table',
+          _captcha: 'false',
+          _url: window.location.href,
+        }
 
     try {
       const response = await fetch(endpoint, {
@@ -98,25 +113,45 @@ export function Contact() {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: formValues.name.trim(),
-          email: formValues.email.trim(),
-          message: formValues.message.trim(),
-        }),
+        body: JSON.stringify(payload),
       })
 
-      if (!response.ok) {
-        throw new Error('Submission failed')
+      const data = await response.json().catch(() => ({}))
+      const serverMessage = typeof data.message === 'string' ? data.message : ''
+      const needsActivation =
+        !useFormspree && serverMessage.toLowerCase().includes('activat')
+
+      if (needsActivation) {
+        setStatus('success')
+        setFeedback(
+          'Almost done! FormSubmit sent a one-time activation email to aatishkrishna28@gmail.com (check Inbox and Spam). Click "Activate Form" once to receive all future messages automatically.'
+        )
+        return
+      }
+
+      if (
+        !response.ok ||
+        (!useFormspree && (data.success === 'false' || data.success === false))
+      ) {
+        throw new Error(serverMessage || 'Submission failed')
       }
 
       setStatus('success')
       setFeedback('Message sent successfully! I will get back to you soon.')
       setFormValues(INITIAL_FORM)
       setErrors({})
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) {
+        console.error('[Contact] Form submission failed:', error)
+      }
+      const isNetworkError = error instanceof TypeError
       setStatus('error')
       setFeedback(
-        'Something went wrong while sending your message. Please try again or reach out directly by email.'
+        isNetworkError
+          ? 'Could not reach the mail service (a browser extension, adblocker, or network restriction may be blocking formsubmit.co). Please try again or email directly.'
+          : error?.message && error.message !== 'Submission failed'
+            ? error.message
+            : 'Something went wrong while sending your message. Please try again or reach out directly by email.'
       )
     }
   }

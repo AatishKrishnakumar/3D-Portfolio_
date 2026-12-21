@@ -52,7 +52,7 @@ export function ProjectCard({ project }) {
             }
       }
       className={`glass-card group relative flex h-full flex-col overflow-hidden rounded-2xl transition-colors duration-300 hover:border-border-glow ${
-        isFeatured ? 'md:col-span-2 lg:flex-row' : ''
+        isFeatured ? 'lg:flex-row' : ''
       }`}
     >
       {/* Screenshot preview */}

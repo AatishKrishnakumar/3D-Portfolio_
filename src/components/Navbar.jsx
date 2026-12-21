@@ -71,10 +71,10 @@ export function Navbar() {
           aria-label="Aatish Krishnakumar — Home"
         >
           <span
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 font-mono text-sm font-bold text-accent-cyan shadow-sm shadow-accent-cyan/20 transition-transform group-hover:scale-105"
+            className="flex h-8 min-w-[2.25rem] shrink-0 items-center justify-center rounded-lg border border-accent-cyan/40 bg-accent-cyan/10 px-2 font-mono text-xs font-bold tracking-wider text-accent-cyan shadow-sm shadow-accent-cyan/20 transition-transform group-hover:scale-105"
             aria-hidden="true"
           >
-            A
+            AK
           </span>
           <span>Aatish Krishnakumar</span>
         </Link>
